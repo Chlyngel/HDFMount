@@ -15,6 +15,7 @@ A standalone Motorola 68000 **AmigaOS executable** for choosing, assigning (moun
 
 ## Deliverables
 
+- `HDFMount.lha` — Ready-to-extract Amiga LhA archive (`-lh5-`) containing `HDFMount` and `HDFMount.info` (`lha x HDFMount.lha`).
 - `HDFMount` — Stripped 68000 AmigaOS Hunk executable (`$VER: HDFMount 1.1`).
 - `HDFMount.info` — Classic 4-color AmigaOS 2.0/3.x Workbench Tool icon (`WBTOOL`, 32 KB stack, optional `DRIVE=`, `FILE=`, `READONLY=` ToolTypes).
 

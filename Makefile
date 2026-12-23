@@ -1,9 +1,11 @@
 TOOLCHAIN ?= /Users/christianlyng/.gemini/antigravity/scratch/amiga-gcc/m68k-amigaos-gcc-16.2/bin
 CC        := $(TOOLCHAIN)/m68k-amigaos-gcc
 STRIP     := $(TOOLCHAIN)/m68k-amigaos-strip
+LHA       := $(TOOLCHAIN)/lha
 
 TARGET    := HDFMount
 ICON      := $(TARGET).info
+ARCHIVE   := $(TARGET).lha
 BUILDDIR  := build
 
 DEV_OBJS  := $(BUILDDIR)/hdfdev_entry.o $(BUILDDIR)/hdfdev.o
@@ -17,9 +19,9 @@ DEV_CFLAGS := -m68000 -O2 -Wall -Wextra -fno-builtin -Isrc
 APP_CFLAGS := -m68000 -O2 -noixemul -Wall -Wextra -Isrc -I$(BUILDDIR)
 APP_LDFLAGS:= -m68000 -noixemul -s
 
-.PHONY: all clean icon test
+.PHONY: all clean icon lha test
 
-all: $(TARGET) $(ICON)
+all: $(TARGET) $(ICON) $(ARCHIVE)
 
 $(BUILDDIR):
 	mkdir -p $(BUILDDIR)
@@ -52,6 +54,11 @@ $(ICON): tools/make_icon.py
 
 icon: $(ICON)
 
+$(ARCHIVE): $(TARGET) $(ICON)
+	$(LHA) co5g1 --ignore-mac-files $(ARCHIVE) $(TARGET) $(ICON)
+
+lha: $(ARCHIVE)
+
 $(BUILDDIR)/test_driver_io: tools/test_driver_io.c $(BUILDDIR)/hunk_loader.o $(BUILDDIR)/hdf_inspect.o | $(BUILDDIR)
 	$(CC) $(APP_CFLAGS) -o $@ tools/test_driver_io.c $(BUILDDIR)/hunk_loader.o $(BUILDDIR)/hdf_inspect.o -lamiga
 
@@ -59,4 +66,4 @@ test: all $(BUILDDIR)/test_driver_io
 	python3 tools/test_hdfmount.py
 
 clean:
-	rm -rf $(BUILDDIR) $(TARGET) $(ICON)
+	rm -rf $(BUILDDIR) $(TARGET) $(ICON) $(ARCHIVE)
